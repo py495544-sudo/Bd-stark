@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S.H.I.E.L.D. AGENT POTTA - BIRTHDAY HUD</title>
+    <style>
+        :root {
+            --bg-dark: #090d16;
+            --panel-bg: #111827;
+            --bts-purple: #9333ea;
+            --bts-glow: #c084fc;
+            --marvel-red: #dc2626;
+            --wanda-red: #ef4444;
+            --sherlock-gold: #eab308;
+            --hud-cyan: #06b6d4;
+            --text-main: #f3f4f6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--panel-bg);
+            border: 2px solid var(--bts-purple);
+            border-radius: 12px;
+            box-shadow: 0 0 25px rgba(147, 51, 234, 0.4);
+            padding: 16px;
+            overflow: hidden;
+        }
+
+        /* HEADER HUD */
+        .hud-banner {
+            border-bottom: 2px dashed var(--bts-purple);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .hud-banner h1 {
+            font-size: 1.1rem;
+            color: var(--bts-glow);
+            letter-spacing: 1px;
+        }
+
+        .hud-sub {
+            font-size: 0.7rem;
+            color: var(--hud-cyan);
+            margin-top: 4px;
+        }
+
+        /* NAVIGATION TABS */
+        .tab-bar {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 15px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 8px 4px;
+            background: #1f2937;
+            border: 1px solid #374151;
+            color: #9ca3af;
+            font-size: 0.72rem;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn.active {
+            background: var(--bts-purple);
+            color: #fff;
+            border-color: var(--bts-glow);
+            box-shadow: 0 0 10px rgba(192, 132, 252, 0.5);
+        }
+
+        /* CHAPTER VIEWS */
+        .chapter-view {
+            display: none;
+        }
+
+        .chapter-view.active {
+            display: block;
+        }
+
+        .hud-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .hud-title {
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .clearance-badge {
+            font-size: 0.65rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        /* PASSCODE PANELS */
+        .passcode-panel {
+            background: #000;
+            border: 1px solid var(--bts-purple);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+
+        .btn-action {
+            background: var(--bts-purple);
+            color: #fff;
+            border: none;
+            padding: 6px 12px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .btn-action:hover {
+            opacity: 0.9;
+        }
+
+        .terminal-box {
+            background: #020617;
+            border: 1px solid var(--hud-cyan);
+            border-radius: 6px;
+            padding: 10px;
+            font-size: 0.75rem;
+            line-height: 1.4;
+            margin-bottom: 12px;
+        }
+
+        /* CHARACTER CARDS (CHAPTER 2) */
+        .character-card {
+            background: #1e1b4b;
+            border: 1px solid var(--bts-purple);
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+        }
+
+        .char-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .char-name {
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: var(--bts-glow);
+        }
+
+        .char-tag {
+            font-size: 0.6rem;
+            padding: 1px 4px;
+            border-radius: 3px;
+        }
+
+        .char-dialogue {
+            display: none;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed rgba(255,255,255,0.2);
+            font-size: 0.75rem;
+            line-height: 1.4;
+        }
+
+        /* QUIZ & SIMULATOR CARDS (CHAPTER 3) */
+        .quiz-card {
+            background: #0f172a;
+            border: 1px solid var(--sherlock-gold);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+
+        .quiz-question {
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: var(--sherlock-gold);
+            margin-bottom: 10px;
+        }
+
+        .quiz-option {
+            display: block;
+            width: 100%;
+            text-align: left;
+            background: #1e293b;
+            border: 1px solid #334155;
+            color: var(--text-main);
+            padding: 8px;
+            font-size: 0.75rem;
+            border-radius: 6px;
+            margin-bottom: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quiz-option:hover {
+            border-color: var(--bts-glow);
+            background: #334155;
+        }
+
+        .hidden-box {
+            display: none;
+            background: #000;
+            border: 1px solid var(--hud-cyan);
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 12px;
+        }
+
+        .track-badge {
+            display: inline-block;
+            background: rgba(147, 51, 234, 0.3);
+            border: 1px solid var(--bts-purple);
+            color: var(--bts-glow);
+            font-size: 0.65rem;
+            padding: 3px 6px;
+            border-radius: 12px;
+            margin: 2px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- HEADER HUD -->
+    <div class="hud-banner">
+        <h1>🦅 S.H.I.E.L.D. TACTICAL HUD</h1>
+        <div class="hud-sub">[SUBJECT]: AGENT POTTA | BIRTHDAY CLEARANCE: LEVEL 07</div>
+    </div>
+
+    <!-- CHAPTER NAVIGATION -->
+    <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchChapter('chapter1', this)">CH 1: PROTOCOL</button>
+        <button class="tab-btn" onclick="switchChapter('chapter2', this)">CH 2: DOSSIER</button>
+        <button class="tab-btn" onclick="switchChapter('chapter3', this)">CH 3: HEIST</button>
+    </div>
+
+    <!-- ================= CHAPTER 1 ================= -->
+    <div class="chapter-view active" id="chapter1">
+        <div class="hud-header">
+            <div class="hud-title" style="color: var(--bts-glow);">🔑 STAGE 1: SYSTEM DECRYPTION</div>
+            <div class="clearance-badge" style="background: var(--bts-purple);">ENCRYPTED</div>
+        </div>
+
+        <div class="passcode-panel">
+            <p style="font-size: 0.75rem; color: var(--bts-glow); margin-bottom: 8px;">🔑 SYSTEM CODE 1: Enter Agent Potta's Official Bestie Nickname</p>
+            <div style="display: flex; gap: 8px;">
+                <input type="text" id="passcode1" placeholder="ENTER CODE" style="flex:1; background:#0f172a; border:1px solid var(--bts-purple); color:#fff; padding:6px; text-align:center; text-transform:uppercase;">
+                <button class="btn-action" onclick="unlockStage1()">DECRYPT</button>
+            </div>
+        </div>
+
+        <div class="hidden-box" id="stage1-unlocked">
+            <div class="hud-header">
+                <div class="hud-title" style="color: var(--hud-cyan);">🛡️ STAGE 2: IDENTITY OVERRIDE</div>
+                <div class="clearance-badge" style="background: var(--hud-cyan); color:#000;">VERIFIED</div>
+            </div>
+            
+            <div class="passcode-panel">
+                <p style="font-size: 0.75rem; color: var(--hud-cyan); margin-bottom: 8px;">🔑 SYSTEM CODE 2: Enter BTS Purple Heart Catchphrase (One Word)</p>
+                <div style="display: flex; gap: 8px;">
+                    <input type="text" id="passcode2" placeholder="ENTER CODE" style="flex:1; background:#0f172a; border:1px solid var(--hud-cyan); color:#fff; padding:6px; text-align:center; text-transform:uppercase;">
+                    <button class="btn-action" style="background: var(--hud-cyan); color:#000;" onclick="unlockStage2()">OVERRIDE</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="hidden-box" id="stage2-unlocked">
+            <div class="terminal-box">
+                <span style="color: #4ade80;">&gt; [SUCCESS]: LEVEL 07 BIRTHDAY CLEARANCE GRANTED!</span><br><br>
+                <span>Welcome, <strong>Agent Potta</strong>. S.H.I.E.L.D. Director Fury and Wandu have authorized full access to your birthday dossier and mission payload. Head over to <strong>Chapter 2</strong> to interrogate files!</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= CHAPTER 2 ================= -->
+    <div class="chapter-view" id="chapter2">
+        <div class="hud-header">
+            <div class="hud-title" style="color: var(--marvel-red);">🕵️‍♂️ DOSSIER INTERROGATION LOGS</div>
+            <div class="clearance-badge" style="background: var(--bts-purple);">CLASSIFIED</div>
+        </div>
+
+        <!-- DOSSIER PASSCODE LOCK -->
+        <div class="passcode-panel" id="ch2-lock">
+            <p style="font-size: 0.75rem; color: var(--bts-glow); margin-bottom: 8px;">🔑 DOSSIER VAULT CODE: Enter Agent Potta's Ultimate BTS Bias</p>
+            <div style="display: flex; gap: 8px;">
+                <input type="text" id="ch2-passcode" placeholder="ENTER BIAS NAME" style="flex:1; background:#0f172a; border:1px solid var(--bts-purple); color:#fff; padding:6px; text-align:center; text-transform:uppercase;">
+                <button class="btn-action" onclick="unlockCh2Vault()">UNLOCK VAULT</button>
+            </div>
+        </div>
+
+        <div id="ch2-content" style="display: none;">
+            <div class="terminal-box">
+                <span style="color: #fca5a5;">&gt; VAULT ACCESS GRANTED. SELECT DOSSIER TO INTERROGATE:</span>
+            </div>
+
+            <!-- WANDA MAXIMOFF (WANDU) -->
+            <div class="character-card" style="border-color: var(--wanda-red);" onclick="toggleDialogue('wanda-log')">
+                <div class="char-header">
+                    <span class="char-name" style="color: #f87171;">🪄 WANDA MAXIMOFF (WANDU)</span>
+                    <span class="char-tag" style="border: 1px solid var(--wanda-red); color: #f87171;">BESTIE OVERRIDE</span>
+                </div>
+                <p style="font-size: 0.72rem; color: #94a3b8;">Status: Monitoring Agent Potta's chaos level...</p>
+                <div class="char-dialogue" id="wanda-log">
+                    <strong style="color: #f87171;">Wandu:</strong> "Agent Potta, I can literally alter reality, but even I can't predict when you're going to launch an out-of-nowhere wholesome hug attack! Hand over the cold Diet Coke..."
+                </div>
+            </div>
+
+            <!-- JUNGKOOK -->
+            <div class="character-card" onclick="toggleDialogue('jk-log')">
+                <div class="char-header">
+                    <span class="char-name">🐰 JUNGKOOK</span>
+                    <span class="char-tag" style="border: 1px solid var(--bts-glow); color: var(--bts-glow);">GOLDEN MAKNAE</span>
+                </div>
+                <p style="font-size: 0.72rem; color: #94a3b8;">Status: Reviewing Agent Potta's YouTube watch history...</p>
+                <div class="char-dialogue" id="jk-log">
+                    <strong style="color: var(--bts-glow);">Jungkook:</strong> "Agent Potta! S.H.I.E.L.D. told me you binge BTS videos late at night. Let me know when you're ready to blast 'Seven' on repeat!"
+                </div>
+            </div>
+
+            <!-- TONY STARK -->
+            <div class="character-card" onclick="toggleDialogue('tony-log')">
+                <div class="char-header">
+                    <span class="char-name">🦾 TONY STARK (IRON MAN)</span>
+                    <span class="char-tag" style="border: 1px solid var(--marvel-red); color: #fca5a5;">AVENGER</span>
+                </div>
+                <p style="font-size: 0.72rem; color: #94a3b8;">Status: Analyzing tactical behavior with Wandu...</p>
+                <div class="char-dialogue" id="tony-log">
+                    <strong style="color: var(--marvel-red);">Stark:</strong> "Kid, pass Chapter 3 and there's a physical Stark Industries archive artifact waiting for you in person..."
+                </div>
+            </div>
+
+            <!-- INTERACTIVE MEME HUG ATTACK BUTTON -->
+            <div style="text-align: center; margin-top: 15px;">
+                <button class="btn-action" style="background: var(--wanda-red); width: 100%; padding: 12px; font-weight: bold; cursor: pointer;" onclick="triggerHugAttack()">
+                    🤗 SIMULATE SUDDEN WHOLESOME HUG ATTACK
+                </button>
+                
+                <div id="hug-result" style="display: none; margin-top: 12px; padding: 12px; background: rgba(220, 38, 38, 0.2); border: 1px solid var(--wanda-red); border-radius: 8px;">
+                    <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM3A1Znl0bzJwbzR6ZXZzcnV3ZmxweG1kOHV6Y3AxbWxxdzV6ZnlsZCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3M4NpbLCTxBqU/giphy.gif" 
+                         alt="Meme Hug Attack" 
+                         style="width: 100%; max-width: 280px; border-radius: 8px; border: 2px solid var(--bts-glow); margin-bottom: 8px;">
+                    <p style="font-size: 0.78rem; color: var(--bts-glow); line-height: 1.4;">
+                        💖 <strong>CRITICAL SYSTEM OVERLOAD:</strong> Agent Potta deployed an aggressive wholesome meme hug tackle! Wandu's magical shield has been completely neutralized by pure affection!
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= CHAPTER 3 ================= -->
+    <div class="chapter-view" id="chapter3">
+        <div class="hud-header">
+            <div class="hud-title" style="color: var(--sherlock-gold);">🧩 MISSION: THE BIRTHDAY VAULT HEIST</div>
+            <div class="clearance-badge" style="background: var(--sherlock-gold); color: #000;">STAGE <span id="q-step">1</span>/5</div>
+        </div>
+
+        <div class="terminal-box" id="term3">
+            <span style="color: var(--sherlock-gold);">&gt; S.H.I.E.L.D. HEIST SIMULATOR ACTIVE...</span><br>
+            <span id="quiz-status">Guide Agent Potta through the vault security system. Choose wisely—one tactical failure resets the mission!</span>
+        </div>
+
+        <!-- STAGE 1 -->
+        <div class="quiz-card" id="q1-box">
+            <div class="quiz-question">STAGE 1 [SQUAD ASSEMBLY]: S.H.I.E.L.D. HQ is locked down. Who is joining Agent Potta on this breach operation?</div>
+            <button class="quiz-option" onclick="failQuiz('Tactical Error: Hawkeye brought arrows to a digital vault breach!')">A) Hawkeye with a single bow</button>
+            <button class="quiz-option" onclick="nextQuestion(2)">B) Wandu (Chaos Magic) & Jungkook (Aesthetic Cover Ops) 🪄🐰</button>
+            <button class="quiz-option" onclick="failQuiz('Tactical Error: Hulk accidentally smashed the birthday vault lock forever!')">C) Hulk (Anger Management Mode)</button>
+        </div>
+
+        <!-- STAGE 2 -->
+        <div class="quiz-card" id="q2-box" style="display: none;">
+            <div class="quiz-question">STAGE 2 [LASER GRID]: A high-frequency laser security grid blocks the corridor. How does Agent Potta bypass it?</div>
+            <button class="quiz-option" onclick="failQuiz('Tactical Error: Doing backflips triggered 42 proximity alarms!')">A) Attempt a dramatic backflip through the lasers</button>
+            <button class="quiz-option" onclick="nextQuestion(3)">B) Have Wandu cast a reality hex while blasting 'Seven' to distract the sensors 🎶✨</button>
+            <button class="quiz-option" onclick="failQuiz('Tactical Error: Asking lasers politely did not work!')">C) Negotiate peacefully with the laser tripwires</button>
+        </div>
+
+        <!-- STAGE 3 -->
+        <div class="quiz-card" id="q3-box" style="display: none;">
+            <div class="quiz-question">STAGE 3 [ENERGY DEPLETION]: Agent Potta's tactical stamina is dropping rapidly! What is the emergency replenishment protocol?</div>
+            <button class="quiz-option" onclick="failQuiz('Tactical Error: Plain warm tap water provides zero chaos energy!')">A) Drink a glass of plain warm tap water</button>
+            <button class="quiz-option" onclick="nextQuestion(4)">B) Crack open an ice-cold DIET COKE to restore 100% tactical speed 🥤⚡</button>
+            <button class="quiz-option" onclick="failQuiz('Tactical Error: Napping mid-corridor got you captured by guards!')">C) Pass out and sleep on the corridor floor for 3 hours</button>
+        </div>
+
+        <!-- STAGE 4 -->
+        <div class="quiz-card" id="q4-box" style="display: none;">
+            <div class="quiz-question">STAGE 4 [STARK SECURITY ENCRYPTION]: Tony Stark left a final voice lock on the main vault door. What audio override code opens it?</div>
+            <button class="quiz-option" onclick="failQuiz('Tactical Error: Stark Industries system rejects classical opera!')">A) Sing opera classical music into the microphone</button>
+            <button class="quiz-option" onclick="nextQuestion(5)">B) Perform the signature 'Balam Thanedar' victory dance step to trigger motion sensors 💃🔓</button>
+            <button class="quiz-option" onclick="failQuiz('Tactical Error: Incorrect override key phrase!')">C) Scream 'Open Sesame' at the biometric scanner</button>
+        </div>
+
+        <!-- STAGE 5 -->
+        <div class="quiz-card" id="q5-box" style="display: none;">
+            <div class="quiz-question">STAGE 5 [FINAL VAULT DEFENSE]: The final boss security guard confronts the squad right in front of the birthday loot!</div>
+            <button class="quiz-option" onclick="failQuiz('Tactical Error: Reasoning with guards failed!')">A) Offer him a slice of dry toast</button>
+            <button class="quiz-option" onclick="completeQuiz()">B) Launch an unprovoked, high-velocity WHOLESOME HUG ATTACK to completely neutralize him! 🤗💥</button>
+        </div>
+
+        <!-- UNLOCKED BIRTHDAY PAYLOAD -->
+        <div class="hidden-box" id="ch3-unlocked" style="border-color: var(--bts-purple); background: rgba(168, 85, 247, 0.2); text-align: center;">
+            <h2 style="color: var(--bts-glow); margin-bottom: 8px;">🎂 HEIST COMPLETE! HAPPY BIRTHDAY AGENT POTTA! 💜</h2>
+            <p style="font-size: 0.85rem; line-height: 1.5; margin-bottom: 12px;">
+                <strong>MISSION SUCCESS 100%!</strong><br>
+                You bypassed Stark lasers, refueled with Diet Coke, executed tactical dance steps, and secured maximum S.H.I.E.L.D. clearance with Wandu!
+            </p>
+
+            <!-- JUKEBOX DISPLAY -->
+            <div style="margin-bottom: 12px;">
+                <p style="font-size: 0.75rem; color: var(--bts-glow); font-weight: bold; margin-bottom: 4px;">🎵 AGENT POTTA'S TOP-SECRET HEIST PLAYLIST:</p>
+                <span class="track-badge">Left and Right</span>
+                <span class="track-badge">Seven</span>
+                <span class="track-badge">Body to Body</span>
+                <span class="track-badge">Strawberries & Cigarettes</span>
+                <span class="track-badge">Kabootar</span>
+                <span class="track-badge">Balam Thanedar</span>
+            </div>
+
+            <!-- CRYPTIC GIFT HINT CARD -->
+            <div style="background: #020617; padding: 12px; border-radius: 6px; border: 1px solid var(--marvel-red); font-size: 0.8rem; color: #fca5a5; text-align: left; margin-top: 10px;">
+                <strong style="color: var(--sherlock-gold); font-size: 0.85rem;">🎁 CLASSIFIED PHYSICAL PAYLOAD UNLOCKED:</strong><br><br>
+                <span>&gt; <strong>Status:</strong> Secured in physical vault by Iron Man & Wandu.</span><br>
+                <span>&gt; <strong>Release Condition:</strong> Handed directly to you when you arrive!</span><br>
+                <span>&gt; <strong>Intel Teaser:</strong> An authentic, vintage Stark Industries collectible artifact... 📖🦾 (You'll have to wait until you see it in person!)</span>
+            </div>
+
+            <div style="margin-top: 12px; font-size: 0.78rem; color: var(--bts-glow);">
+                👑 Have the absolute most iconic, chaotic, and happiest birthday ever! 🎉✨
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CONFETTI LIBRARY FOR CELEBRATION -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<script>
+    // WEB AUDIO API SOUND GENERATOR
+    function playChime() {
+        try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.3);
+            gain.gain.setValueAtTime(0.3, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.3);
+        } catch(e) {
+            console.log("Audio not supported or waiting for user gesture.");
+        }
+    }
+
+    // TAB SWITCHING
+    function switchChapter(chapId, btn) {
+        playChime();
+        document.querySelectorAll('.chapter-view').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById(chapId).classList.add('active');
+        btn.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // CHAPTER 1 LOGIC
+    function unlockStage1() {
+        const val = document.getElementById('passcode1').value.trim().toLowerCase();
+        if (val === 'wandu') {
+            playChime();
+            document.getElementById('stage1-unlocked').style.display = 'block';
+        } else {
+            alert('❌ ACCESS DENIED: Incorrect nickname!');
+        }
+    }
+
+    function unlockStage2() {
+        const val = document.getElementById('passcode2').value.trim().toLowerCase();
+        if (val === 'borahae') {
+            playChime();
+            document.getElementById('stage2-unlocked').style.display = 'block';
+        } else {
+            alert('❌ ACCESS DENIED: Incorrect BTS catchphrase!');
+        }
+    }
+
+    // CHAPTER 2 LOGIC
+    function unlockCh2Vault() {
+        const val = document.getElementById('ch2-passcode').value.trim().toLowerCase();
+        if (val === 'jungkook' || val === 'jk') {
+            playChime();
+            document.getElementById('ch2-lock').style.display = 'none';
+            document.getElementById('ch2-content').style.display = 'block';
+        } else {
+            alert('❌ ACCESS DENIED: Incorrect BTS Bias name!');
+        }
+    }
+
+    function toggleDialogue(id) {
+        playChime();
+        const el = document.getElementById(id);
+        el.style.display = el.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function triggerHugAttack() {
+        playChime();
+        document.getElementById('hug-result').style.display = 'block';
+    }
+
+    // CHAPTER 3 HEIST SIMULATOR LOGIC
+    function nextQuestion(num) {
+        playChime();
+        for(let i=1; i<=5; i++) {
+            if(document.getElementById(`q${i}-box`)) {
+                document.getElementById(`q${i}-box`).style.display = 'none';
+            }
+        }
+        document.getElementById(`q${num}-box`).style.display = 'block';
+        document.getElementById('q-step').innerText = num;
+        document.getElementById('quiz-status').innerText = `Stage ${num} active. Keep advancing through the vault!`;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function failQuiz(reason) {
+        playChime();
+        alert(`🚨 MISSION FAILED: ${reason}\n\nSecurity counter-measures triggered! Resetting Heist to Stage 1...`);
+        for(let i=1; i<=5; i++) {
+            if(document.getElementById(`q${i}-box`)) {
+                document.getElementById(`q${i}-box`).style.display = 'none';
+            }
+        }
+        document.getElementById('q1-box').style.display = 'block';
+        document.getElementById('q-step').innerText = '1';
+        document.getElementById('quiz-status').innerText = 'Mission reset due to tactical failure. Try again!';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function completeQuiz() {
+        playChime();
+        
+        // Trigger Confetti Celebration
+        if (typeof confetti === 'function') {
+            confetti({
+                particleCount: 120,
+                spread: 80,
+                origin: { y: 0.6 },
+                colors: ['#a855f7', '#d8b4fe', '#ef4444', '#eab308']
+            });
+        }
+
+        for(let i=1; i<=5; i++) {
+            if(document.getElementById(`q${i}-box`)) {
+                document.getElementById(`q${i}-box`).style.display = 'none';
+            }
+        }
+        document.getElementById('ch3-unlocked').style.display = 'block';
+        document.getElementById('q-step').innerText = '5';
+        document.getElementById('quiz-status').innerHTML = `<span style="color: #4ade80;">[PASSED 100%]: ALL HEIST PROTOCOLS UNLOCKED!</span>`;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Keyboard 'Enter' key listeners for smooth input handling
+    document.getElementById('passcode1')?.addEventListener('keypress', (e) => { if (e.key === 'Enter') unlockStage1(); });
+    document.getElementById('passcode2')?.addEventListener('keypress', (e) => { if (e.key === 'Enter') unlockStage2(); });
+    document.getElementById('ch2-passcode')?.addEventListener('keypress', (e) => { if (e.key === 'Enter') unlockCh2Vault(); });
+</script>
+
+</body>
+</html>
